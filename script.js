@@ -17,3 +17,8 @@ function getComputerChoice() {
 
   return choice;
 }
+
+function getHumanChoice() {
+  let choice = prompt("Rock/Paper/Scissors");
+  return choice.toLowerCase();
+}
