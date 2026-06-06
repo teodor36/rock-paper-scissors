@@ -1,3 +1,17 @@
+const buttons = document.querySelectorAll("button");
+const roundInfo = document.querySelector("#round-info");
+const score = document.querySelector("#score");
+const roundEl = document.querySelector("#round");
+const game = document.querySelector("#game");
+
+let humanScore = 0;
+let computerScore = 0;
+let round = 0;
+
+buttons.forEach((button) => {
+  button.addEventListener("click", playRound);
+});
+
 function getComputerChoice() {
   let randomChoice = parseInt(Math.random() * 3);
   let choice;
@@ -25,47 +39,71 @@ function capitalize(str) {
   return str.at(0).toUpperCase() + str.slice(1);
 }
 
-// function playGame() {
-//   let humanScore = 0,
-//     computerScore = 0;
+function resetGame(e, div) {
+  humanScore = 0;
+  computerScore = 0;
+  round = 0;
+  roundInfo.textContent = "";
+  roundEl.textContent = "";
+  score.textContent = "";
+  div.remove();
+  game.classList.remove("hide");
+  e.target.removeEventListener("click", resetGame);
+}
 
-//   function playRound(humanChoice, computerChoice) {
-//     console.log(`You: ${humanChoice} AI: ${computerChoice}`);
-//     if (humanChoice === computerChoice) {
-//       console.log("Draw!");
-//       return;
-//     }
+function displayWinner(winner) {
+  game.classList.add("hide");
+  const div = document.createElement("div");
+  const p = document.createElement("p");
+  p.textContent =
+    winner !== "Draw"
+      ? `${winner} won! ${humanScore} - ${computerScore}`
+      : `Draw! ${humanScore} - ${computerScore}`;
+  const button = document.createElement("button");
+  button.textContent = "Play Again!";
+  div.appendChild(p);
+  div.appendChild(button);
+  document.body.appendChild(div);
+  button.addEventListener("click", (e) => resetGame(e, div));
+}
 
-//     if (
-//       (humanChoice === "rock" && computerChoice === "scissors") ||
-//       (humanChoice === "paper" && computerChoice === "rock") ||
-//       (humanChoice === "scissors" && computerChoice === "paper")
-//     ) {
-//       humanScore++;
-//       console.log(
-//         `You win the round! ${capitalize(humanChoice)} beats ${capitalize(computerChoice)}`,
-//       );
-//     } else {
-//       computerScore++;
-//       console.log(
-//         `You lose the round! ${capitalize(humanChoice)} loses to ${capitalize(computerChoice)}`,
-//       );
-//     }
-//   }
+function checkIfGameEnded() {
+  if (round === 5) {
+    if (humanScore > computerScore) {
+      displayWinner("Player");
+    } else if (humanScore < computerScore) {
+      displayWinner("Computer");
+    } else {
+      displayWinner("Draw");
+    }
+  }
+  round === 5 ??
+    displayWinner(humanScore > computerScore ? "Player" : "Computer");
+}
 
-//   for (let i = 0; i < 5; i++) {
-//     let computerChoice = getComputerChoice();
-//     let humanChoice = getHumanChoice();
-//     console.log(`Round: ${i + 1}`);
-//     playRound(humanChoice, computerChoice);
-//   }
-//   if (humanScore > computerScore) {
-//     console.log(`You won the game ${humanScore}-${computerScore}`);
-//   } else if (humanScore < computerScore) {
-//     console.log(`You lost the game ${humanScore}-${computerScore}`);
-//   } else {
-//     console.log(`The game ended in a draw ${humanScore}-${computerScore}`);
-//   }
-// }
+function playRound(e) {
+  round++;
+  roundEl.textContent = `Round: ${round}`;
+  const computerChoice = getComputerChoice();
+  const humanChoice = e.target.textContent.toLowerCase();
+  if (humanChoice === computerChoice) {
+    roundInfo.textContent = `You chose ${humanChoice} and the AI chose ${computerChoice}! It's a draw!`;
+    checkIfGameEnded();
+    return;
+  }
 
-// playGame();
+  if (
+    (humanChoice === "rock" && computerChoice === "scissors") ||
+    (humanChoice === "paper" && computerChoice === "rock") ||
+    (humanChoice === "scissors" && computerChoice === "paper")
+  ) {
+    humanScore++;
+    roundInfo.textContent = `You win the round! ${capitalize(humanChoice)} beats ${capitalize(computerChoice)}`;
+  } else {
+    computerScore++;
+    roundInfo.textContent = `You lose the round! ${capitalize(humanChoice)} loses to ${capitalize(computerChoice)}`;
+  }
+
+  score.textContent = `You - ${humanScore} AI - ${computerScore}`;
+  checkIfGameEnded();
+}

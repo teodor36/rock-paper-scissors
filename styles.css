@@ -24,11 +24,17 @@ button {
 }
 
 #round-info,
-#score {
+#score,
+#round {
   text-align: center;
   font-size: 20px;
 }
 
-#score {
+#score,
+#round {
   margin-top: 1em;
+}
+
+.hide {
+  display: none;
 }
